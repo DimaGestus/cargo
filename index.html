@@ -1070,7 +1070,8 @@ async function loadChatThreads(){
  const messages=inboxMessages.filter(message=>String(message.request_id)===String(row.id));
  const existing=[...new Set((messages||[]).map(m=>m.chat_peer_id).filter(Boolean))];
  const peers=[...new Set([...existing,...(data||[]).map(p=>p.peer_id)])].filter(id=>id!==row.created_by);
- currentChatPeer=peers.includes(currentChatPeer)?currentChatPeer:existing[0]||(peers.includes(currentUser.id)?currentUser.id:null);
+ const preferredPeer=userId==="b6c62e88-d3a7-42b8-a40b-670d667c8163"?"de1a72b4-e7e6-4fbf-b86e-e32932e143cd":userId==="de1a72b4-e7e6-4fbf-b86e-e32932e143cd"?"b6c62e88-d3a7-42b8-a40b-670d667c8163":null;
+ currentChatPeer=peers.includes(currentChatPeer)?currentChatPeer:peers.includes(preferredPeer)?preferredPeer:existing[0]||(peers.includes(currentUser.id)?currentUser.id:null);
  const selector=el("chatThread");
  selector.innerHTML='<option value="">Choose a colleague conversation…</option>'+peers.map(id=>'<option value="'+escapeHtml(id)+'">'+escapeHtml((data||[]).find(p=>p.user_id===id)?.display_name||requestOwners.find(p=>p.user_id===id)?.display_name||"Colleague")+'</option>').join("");
  selector.value=currentChatPeer||"";selector.classList.toggle("hidden",peers.length===1);selector.disabled=false;
