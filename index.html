@@ -138,7 +138,6 @@ td:last-child:has(.actions){min-width:260px}.actions .row-status-select{flex-shr
       </div>
       <div class="tools">
         <label class="filter-field"><span>Search</span><input class="search" id="query" placeholder="00000"></label>
-        <label class="filter-field"><span>Client</span><input id="clientFilter" class="filter" placeholder="SIMO / Arwem"></label>
         
         <label class="filter-field"><span>Group</span><select id="groupFilter" class="filter"><option value="all">All requests</option><option value="Europe">Europe</option><option value="Export">Export (LT/LV/EE/PL)</option></select></label>
         <label class="filter-field"><span>Loading Country</span><input id="loadCountry" class="filter" maxlength="2" placeholder=""></label>
@@ -147,6 +146,7 @@ td:last-child:has(.actions){min-width:260px}.actions .row-status-select{flex-shr
         <label class="filter-field"><span>Delivery Postcode</span><input id="deliveryPostcode" class="filter" placeholder=""></label>
 <label class="filter-field hidden" id="ownerFilterField"><span>Owner</span><select id="ownerFilter" class="filter"><option value="mine">My requests</option><option value="all" selected>All requests</option></select></label>
 <label class="filter-field hidden" id="statusFilterField"><span>Status</span><select id="statusFilter" class="filter"><option value="">All</option><option>Waiting for price</option><option>Price received</option><option>Price sent</option><option>Accepted</option><option>Declined</option><option>No price</option></select></label>
+        <label class="filter-field"><span>Client</span><input id="clientFilter" class="filter"></label>
       </div>
       <aside id="priceNotificationPopup" class="price-notification-popup hidden" aria-label="New price notifications" role="status" aria-live="polite"><strong>🔔 New prices received</strong><div id="priceNotificationItems"></div></aside><div id="priceAlerts" class="price-alerts hidden" role="status" aria-live="polite"><div class="price-alerts-title">🔔 New prices from Transport</div><div id="priceAlertList" class="price-alert-list"></div></div><div class="tablewrap"><table><thead><tr><th>Request</th><th>Route & date</th><th>Cargo</th><th>Created</th><th>Price</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading requests…</td></tr></tbody></table></div>
       <div class="pages"><span id="pageText">0 requests</span><button class="secondary hidden" id="undoRequestDelete">Undo deletion</button><button type="button" class="secondary" id="showAllRequests">Show all requests</button> <button class="secondary" id="refreshRequests">Refresh list</button></div>
