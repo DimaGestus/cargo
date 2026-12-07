@@ -905,10 +905,28 @@ function normalizeAiTransportType(draft,sourceText){
  if(!types.includes("Frigo"))types.unshift("Frigo");
  draft.transport_type=types;
 }
+function normalizeAiStopDates(draft,sourceText){
+ const datePattern=/\b(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\b/;
+ const today=new Date(),currentYear=today.getFullYear();
+ for(const side of ["loading","delivery"]){
+  const stops=Array.isArray(draft[side+"_stops"])?draft[side+"_stops"]:[];
+  const label=side==="loading"?/(?:loading|pickup|pick\s*up|beladung|laden|pakrovim|cargamento|carico|cargando)/i:/(?:delivery|unloading|unload|drop\s*off|entladung|abladen|anlieferung|lieferung|выгруз|доставк)/i;
+  const lines=String(sourceText||"").split(/\r?\n/).filter(line=>label.test(line));
+  lines.forEach((line,index)=>{
+   const stop=stops[index],match=line.match(datePattern);if(!stop||!match)return;
+   let year=match[3]?Number(match[3]):currentYear;if(year<100)year+=2000;
+   const month=Number(match[2]),day=Number(match[1]),date=new Date(year,month-1,day);
+   if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return;
+   if(!match[3]&&date<new Date(currentYear,today.getMonth(),today.getDate()))date.setFullYear(currentYear+1);
+   stop.date=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  });
+ }
+}
 function fillAiDraft(draft){
  const sourceText=el("aiRequestText").value;
  normalizeDeliveryDeadlineTimes(draft,sourceText);
  normalizeAiTransportType(draft,sourceText);
+ normalizeAiStopDates(draft,sourceText);
  setTransportType(draft.transport_type);setStops("loading",draft.loading_stops);setStops("delivery",draft.delivery_stops);
  el("temperature").value=draft.temperature??"";el("weight").value=draft.weight_kg??"";el("pallets").value=draft.pallet_count??"";el("palletExchange").checked=!!draft.pallet_exchange;el("client").value=draft.client||"";el("requestNote").value=draft.note||"";autoRequestGroup();showRequestDetails();
  showMessage("requestSaveMessage","Draft filled from your request. Review all fields"+(draft.warnings?.length?": "+draft.warnings.join(" "):" before creating it."),false);
