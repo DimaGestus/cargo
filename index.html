@@ -138,6 +138,7 @@ td:last-child:has(.actions){min-width:260px}.actions .row-status-select{flex-shr
       </div>
       <div class="tools">
         <label class="filter-field"><span>Search</span><input class="search" id="query" placeholder="00000"></label>
+        <label class="filter-field"><span>Client</span><input id="clientFilter" class="filter" placeholder="SIMO / Arwem"></label>
         
         <label class="filter-field"><span>Group</span><select id="groupFilter" class="filter"><option value="all">All requests</option><option value="Europe">Europe</option><option value="Export">Export (LT/LV/EE/PL)</option></select></label>
         <label class="filter-field"><span>Loading Country</span><input id="loadCountry" class="filter" maxlength="2" placeholder=""></label>
@@ -417,7 +418,7 @@ function ownerInitials(name,userId){
 }
 let exactRequestSearch=null;
 let requestViewReady=false;
-const requestViewFields=["statusFilter","groupFilter","ownerFilter","query","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"];
+const requestViewFields=["statusFilter","groupFilter","ownerFilter","query","clientFilter","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"];
 function saveRequestView(){
  if(!requestViewReady||!currentUser)return;
  const filters=Object.fromEntries(requestViewFields.map(id=>[id,el(id).value]));
@@ -458,10 +459,10 @@ function renderRequests(){
   // the user chooses a status (the change handler disables it) or leaves it.
   if(isRequestStatusFocused()){requestRenderPending=true;return}
   requestRenderPending=false;
-  const query=el("query").value.trim().toLowerCase(),status=el("statusFilter").value,load=el("loadCountry").value.trim().toUpperCase(),delivery=el("deliveryCountry").value.trim().toUpperCase(),loadPostcode=el("loadPostcode").value,deliveryPostcode=el("deliveryPostcode").value;
+  const query=el("query").value.trim().toLowerCase(),client=el("clientFilter").value.trim().toLowerCase(),status=el("statusFilter").value,load=el("loadCountry").value.trim().toUpperCase(),delivery=el("deliveryCountry").value.trim().toUpperCase(),loadPostcode=el("loadPostcode").value,deliveryPostcode=el("deliveryPostcode").value;
   const group=el("groupFilter").value,ownerFilter=activeDepartment==="sales"?el("ownerFilter").value:"all";
 el("statusFilter").className="filter "+(status?statusClass(status):"");
-  const filtered=requests.filter(row=>exactRequestSearch!==null?String(row.id)===exactRequestSearch:(group==="all"||requestGroup(row)===group)&&(ownerFilter==="all"||(ownerFilter==="mine"?row.created_by===currentUser.id:row.created_by===ownerFilter))&&(!status||row.status===status)&&(!query||[row.id,row.loading_city,row.delivery_city,row.client,row.loading_postcode,row.delivery_postcode].join(" ").toLowerCase().includes(query))&&matchesRouteFilter(row,"loading",load,loadPostcode)&&matchesRouteFilter(row,"delivery",delivery,deliveryPostcode));
+  const filtered=requests.filter(row=>exactRequestSearch!==null?String(row.id)===exactRequestSearch:(group==="all"||requestGroup(row)===group)&&(ownerFilter==="all"||(ownerFilter==="mine"?row.created_by===currentUser.id:row.created_by===ownerFilter))&&(!status||row.status===status)&&(!query||[row.id,row.loading_city,row.delivery_city,row.client,row.loading_postcode,row.delivery_postcode].join(" ").toLowerCase().includes(query))&&(!client||String(row.client||"").toLowerCase().includes(client))&&matchesRouteFilter(row,"loading",load,loadPostcode)&&matchesRouteFilter(row,"delivery",delivery,deliveryPostcode));
   el("rows").innerHTML=filtered.map(row=>{
     const owner=requestOwners.find(item=>item.user_id===row.created_by)?.display_name||(row.created_by===currentUser.id?(currentUser.email||"You").split("@")[0]:"Team member");
     const cargo=[row.cargo_type,row.temperature,row.weight_kg?Number(row.weight_kg).toLocaleString("en-US")+" kg":"",palletLabel(row)].filter(Boolean).map(escapeHtml).join(" • ");
@@ -1067,7 +1068,7 @@ el("chatOpenRequest").onclick=async()=>{
  const row=currentChatRequest;if(!row)return;
  await closeChat();
  el("groupFilter").value=requestGroup(row);el("ownerFilter").value="all";el("statusFilter").value="";
- ["query","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"].forEach(id=>el(id).value="");
+ ["query","clientFilter","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"].forEach(id=>el(id).value="");
  renderRequests();
  const target=document.querySelector('[data-request-id="'+row.id+'"]');
  if(target){target.classList.add("chat-opened-request");target.scrollIntoView({behavior:"smooth",block:"center"});}
@@ -1267,7 +1268,7 @@ el("refreshRequests").onclick=scheduleRequestRefresh;
 el("tabs").onclick=event=>{const button=event.target.closest("[data-status]");if(button){el("statusFilter").value=button.dataset.status==="All"?"":button.dataset.status;renderRequests()}};
 el("groupFilter").addEventListener("change",()=>{if(el("groupFilter").value==="all")el("ownerFilter").value="all";renderRequests()});
 el("ownerFilter").addEventListener("change",renderRequests);
-["query","statusFilter","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"].forEach(id=>el(id).addEventListener("input",()=>{exactRequestSearch=null;renderRequests()}));
+["query","clientFilter","statusFilter","loadCountry","deliveryCountry","loadPostcode","deliveryPostcode"].forEach(id=>el(id).addEventListener("input",()=>{exactRequestSearch=null;renderRequests()}));
 el("query").addEventListener("keydown",event=>{
  if(event.key!=="Enter")return;
  event.preventDefault();
